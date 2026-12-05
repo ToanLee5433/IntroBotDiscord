@@ -22,6 +22,7 @@ import { playTaiXiu } from './games/taixiu';
 import { handleLixi } from './games/lixi';
 import { playRussianRoulette } from './games/russianroulette';
 import { playPokerRoulette } from './games/pokerroulette';
+import { playTexasHoldem } from './games/texasholdem';
 import { analyzeImageWithGemini, generateImageWithImagen, editImageWithImagen, checkImageQuota } from './services/gemini';
 import { getExplicitChatPrompt, handleAiChat } from './commands/ai-chat';
 import { AttachmentBuilder } from 'discord.js';
@@ -1476,6 +1477,15 @@ client.on('messageCreate', async (message: Message) => {
         return;
     }
 
+    // ----------------- TÍNH NĂNG GAME TEXAS HOLD'EM TRUYỀN THỐNG -----------------
+    const heRegex = /^(texas holdem|holdem|hold em|texas|xi to|xito)(?:\s+(\d+(?:\.\d+)?(?:k|tr|trieu|ty|b)?))?/i;
+    const heMatch = cleanInput.match(heRegex);
+    if (heMatch) {
+        const buyIn = heMatch[2] ? (parseMoneyInput(heMatch[2]) || 100) : 100; // mặc định 100k
+        await playTexasHoldem(message, buyIn);
+        return;
+    }
+
     // ----------------- TÍNH NĂNG GAME "TÀI XỈU" -----------------
     if (cleanInput.includes('tai xiu') || cleanInput === 'tx') {
         await playTaiXiu(message);
@@ -2796,7 +2806,8 @@ async function handleHelpCommand(message: Message, client: any) {
                 "• `tai xiu` | `tx`: Bàn đấu tài xỉu từ 10k - 50k\n" +
                 "• `bau cua`: Sới bầu cua tôm cá hoàng gia\n" +
                 "• `xoc dia`: Sới xóc đĩa chẵn lẻ ASCII\n" +
-                "• `blackjack` | `xi dach`: Sới blackjack đấu với nhà cái BotToan",
+                "• `blackjack` | `xi dach`: Sới blackjack đấu với nhà cái BotToan\n" +
+                "• `holdem [tiền]` | `xi to` | `texas`: Texas Hold'em chuẩn quốc tế 2-9 người (buy-in mặc định 100k)",
                 inline: false
             },
             { name: "👥 ĐỒNG ĐỘI & ĐỘT KÍCH SWAT", value:

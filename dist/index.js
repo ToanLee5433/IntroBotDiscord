@@ -52,6 +52,7 @@ const taixiu_1 = require("./games/taixiu");
 const lixi_1 = require("./games/lixi");
 const russianroulette_1 = require("./games/russianroulette");
 const pokerroulette_1 = require("./games/pokerroulette");
+const texasholdem_1 = require("./games/texasholdem");
 const gemini_1 = require("./services/gemini");
 const ai_chat_1 = require("./commands/ai-chat");
 const discord_js_2 = require("discord.js");
@@ -1426,6 +1427,14 @@ client.on('messageCreate', async (message) => {
         await (0, pokerroulette_1.playPokerRoulette)(message, betAmount);
         return;
     }
+    // ----------------- TÍNH NĂNG GAME TEXAS HOLD'EM TRUYỀN THỐNG -----------------
+    const heRegex = /^(texas holdem|holdem|hold em|texas|xi to|xito)(?:\s+(\d+(?:\.\d+)?(?:k|tr|trieu|ty|b)?))?/i;
+    const heMatch = cleanInput.match(heRegex);
+    if (heMatch) {
+        const buyIn = heMatch[2] ? ((0, utils_1.parseMoneyInput)(heMatch[2]) || 100) : 100; // mặc định 100k
+        await (0, texasholdem_1.playTexasHoldem)(message, buyIn);
+        return;
+    }
     // ----------------- TÍNH NĂNG GAME "TÀI XỈU" -----------------
     if (cleanInput.includes('tai xiu') || cleanInput === 'tx') {
         await (0, taixiu_1.playTaiXiu)(message);
@@ -2605,7 +2614,8 @@ async function handleHelpCommand(message, client) {
     }, { name: "🎰 CASINO ĐỎ ĐEN (Nút bấm tương tác)", value: "• `tai xiu` | `tx`: Bàn đấu tài xỉu từ 10k - 50k\n" +
             "• `bau cua`: Sới bầu cua tôm cá hoàng gia\n" +
             "• `xoc dia`: Sới xóc đĩa chẵn lẻ ASCII\n" +
-            "• `blackjack` | `xi dach`: Sới blackjack đấu với nhà cái BotToan",
+            "• `blackjack` | `xi dach`: Sới blackjack đấu với nhà cái BotToan\n" +
+            "• `holdem [tiền]` | `xi to` | `texas`: Texas Hold'em chuẩn quốc tế 2-9 người (buy-in mặc định 100k)",
         inline: false
     }, { name: "👥 ĐỒNG ĐỘI & ĐỘT KÍCH SWAT", value: "• `lixi [tiền] [người]`: Phát lì xì cướp giật trong kênh\n" +
             "• `roulette [tiền]` | `tu than [tiền]`: Bắn súng xoay 1 viên đạn thật\n" +
